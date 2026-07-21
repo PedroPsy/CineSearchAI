@@ -4,14 +4,14 @@ spring:
   flyway:
     enabled: true
   datasource:
-    url: jdbc:postgresql://localhost:5432/cinesearch_ai
-    username: cinesearch
-    password: cinesearch
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/cinesearch}
+    username: ${DATABASE_USERNAME:cinesearch}
+    password: ${DATABASE_PASSWORD:cinesearch}
   mvc:
     throw-exception-if-no-handler-found: true
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     open-in-view: false
     properties:
       hibernate:
@@ -19,8 +19,8 @@ spring:
         dialect: org.hibernate.dialect.PostgreSQLDialect
   data:
     redis:
-      host: localhost
-      port: 6379
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
   cache:
     type: redis
   web:
@@ -34,7 +34,21 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when_authorized
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: ${spring.application.name}
+    version: ${APP_VERSION:0.1.0-SNAPSHOT}
+    environment: ${APP_ENVIRONMENT:local}
 
 springdoc:
   api-docs:
@@ -47,5 +61,7 @@ cinesearch:
     base-url: https://api.themoviedb.org/3
     api-key: ${TMDB_API_KEY:}
   jwt:
-    secret: ${JWT_SECRET:ChangeThisSecretKeyForCineSearchAIJWT123456}
+    secret: ${JWT_SECRET:}
     expiration-seconds: 3600
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
