@@ -7,6 +7,7 @@ import com.pedropsy.cinesearchai.repository.FavoriteMovieRepository;
 import com.pedropsy.cinesearchai.service.FavoriteService;
 import com.pedropsy.cinesearchai.service.UserService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,6 +17,7 @@ import java.util.List;
  * Handles persistence of favorite movies.
  */
 @Service
+@Slf4j
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class FavoriteServiceImpl implements FavoriteService {
@@ -36,6 +38,7 @@ public class FavoriteServiceImpl implements FavoriteService {
         entity.setVoteAverage(request.voteAverage());
         entity.setReleaseDate(request.releaseDate());
         FavoriteMovieEntity saved = favoriteMovieRepository.save(entity);
+        log.info("event=favorite_saved userId={} movieId={}", user.getId(), saved.getMovieId());
         return toResponse(saved);
     }
 

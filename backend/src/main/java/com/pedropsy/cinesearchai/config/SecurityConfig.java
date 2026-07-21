@@ -14,6 +14,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.config.Customizer;
 
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -22,7 +23,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Keeps the API open for now while leaving a clear place for future JWT wiring.
+ * Configures stateless JWT authentication for the API.
  */
 @Configuration
 @EnableWebSecurity
@@ -40,9 +41,10 @@ public class SecurityConfig {
                                                    ObjectMapper objectMapper) throws Exception {
         return http
                 .csrf(csrf -> csrf.disable())
+                .cors(Customizer.withDefaults())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/auth/**", "/api/v1/auth/**", "/movies/**", "/api/v1/movies/**", "/health", "/api/v1/health", "/swagger-ui/**", "/api-docs/**", "/v3/api-docs/**").permitAll()
+                        .requestMatchers("/auth/**", "/api/v1/auth/**", "/movies/**", "/api/v1/movies/**", "/health", "/api/v1/health", "/swagger-ui/**", "/api-docs/**", "/v3/api-docs/**", "/actuator/health/**", "/actuator/prometheus").permitAll()
                         .requestMatchers("/favorites/**", "/api/v1/favorites/**", "/history/**", "/api/v1/history/**", "/users/**", "/api/v1/users/**").authenticated()
                         .anyRequest().authenticated())
                 .exceptionHandling(exception -> exception

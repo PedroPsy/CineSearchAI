@@ -1,0 +1,14 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  cache:
+    type: none
+  flyway:
+    enabled: true
+
+cinesearch:
+  tmdb:
+    api-key: test-key
+  jwt:
+    secret: TestOnlySecretWithAtLeastThirtyTwoCharacters!

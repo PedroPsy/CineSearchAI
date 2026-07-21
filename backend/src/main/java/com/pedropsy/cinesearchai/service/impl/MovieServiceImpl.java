@@ -11,6 +11,7 @@ import com.pedropsy.cinesearchai.repository.SearchHistoryRepository;
 import com.pedropsy.cinesearchai.service.MovieService;
 import com.pedropsy.cinesearchai.service.UserService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +22,7 @@ import java.util.Objects;
  * Default movie service implementation orchestrating TMDb access and search history persistence.
  */
 @Service
+@Slf4j
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class MovieServiceImpl implements MovieService {
@@ -43,6 +45,7 @@ public class MovieServiceImpl implements MovieService {
     @Override
     @Transactional
     public PageResponse<MovieSummaryResponse> search(String query, int page) {
+        log.info("event=movie_search_started message=Buscando_filmes_no_TMDB page={}", page);
         userService.findAuthenticatedUser().ifPresent(user -> saveHistory(query, "SEARCH", user));
         return movieApiClient.searchMovies(query, page);
     }

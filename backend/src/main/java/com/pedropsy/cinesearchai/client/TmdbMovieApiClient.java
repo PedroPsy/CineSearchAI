@@ -10,6 +10,7 @@ import com.pedropsy.cinesearchai.dto.MovieTrailerResponse;
 import com.pedropsy.cinesearchai.dto.PageResponse;
 import com.pedropsy.cinesearchai.exception.ExternalServiceException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -26,6 +27,7 @@ import java.util.function.Function;
  * TMDb client implementation responsible for HTTP access and Redis caching.
  */
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class TmdbMovieApiClient implements MovieApiClient {
 
@@ -115,8 +117,12 @@ public class TmdbMovieApiClient implements MovieApiClient {
 
         Optional<String> cached = cacheService.get(cacheKey, String.class);
         if (cached.isPresent()) {
+            log.info("event=tmdb_cache_hit key={}", cacheKey);
             return readTree(cached.get());
         }
+
+        log.info("event=tmdb_cache_miss key={}", cacheKey);
+        log.info("event=tmdb_request_started operation=fetch_movies");
 
         String payload = tmdbWebClient.get()
                 .uri(uriBuilder -> {
@@ -133,6 +139,7 @@ public class TmdbMovieApiClient implements MovieApiClient {
         }
 
         cacheService.put(cacheKey, payload, DEFAULT_TTL);
+        log.info("event=tmdb_response_cached key={}", cacheKey);
         return readTree(payload);
     }
 
