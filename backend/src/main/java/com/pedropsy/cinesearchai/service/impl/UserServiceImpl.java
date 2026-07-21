@@ -13,6 +13,7 @@ import com.pedropsy.cinesearchai.repository.UserRepository;
 import com.pedropsy.cinesearchai.security.JwtTokenProvider;
 import com.pedropsy.cinesearchai.service.UserService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -21,13 +22,15 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Optional;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.Locale;
 
 /**
  * Default user service for registration and JWT-based authentication.
  */
 @Service
+@Slf4j
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class UserServiceImpl implements UserService {
@@ -41,13 +44,14 @@ public class UserServiceImpl implements UserService {
     @Transactional
     @SuppressWarnings("null")
     public UserResponse register(RegisterRequest request) {
-        if (userRepository.existsByEmail(request.email())) {
+        String email = normalizeEmail(request.email());
+        if (userRepository.existsByEmailIgnoreCase(email)) {
             throw new UserAlreadyExistsException("Email already in use");
         }
 
         UserEntity user = UserEntity.builder()
                 .name(request.name())
-                .email(request.email())
+                .email(email)
                 .password(passwordEncoder.encode(request.password()))
                 .role(Role.USER)
                 .enabled(true)
@@ -58,12 +62,13 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public LoginResponse login(LoginRequest request) {
-        UserEntity user = userRepository.findByEmail(request.email())
+        UserEntity user = userRepository.findByEmailIgnoreCase(normalizeEmail(request.email()))
             .filter(candidate -> Boolean.TRUE.equals(candidate.getEnabled()))
                 .filter(candidate -> passwordEncoder.matches(request.password(), candidate.getPassword()))
                 .orElseThrow(() -> new InvalidCredentialsException("Invalid email or password"));
 
         String token = tokenProvider.generateToken(user);
+        log.info("event=user_authenticated email={}", user.getEmail());
         return new LoginResponse(token, "Bearer", tokenProvider.getExpirationInSeconds(), userMapper.toResponse(user));
     }
 
@@ -89,6 +94,10 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public Optional<UserEntity> findByEmail(String email) {
-        return userRepository.findByEmail(email);
+        return userRepository.findByEmailIgnoreCase(normalizeEmail(email));
+    }
+
+    private String normalizeEmail(String email) {
+        return email.trim().toLowerCase(Locale.ROOT);
     }
 }

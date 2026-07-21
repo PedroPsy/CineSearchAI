@@ -12,15 +12,9 @@ import java.util.Optional;
  */
 public interface FavoriteMovieRepository extends JpaRepository<FavoriteMovieEntity, Long> {
 
-    Optional<FavoriteMovieEntity> findByMovieId(Long movieId);
-
     Optional<FavoriteMovieEntity> findByUserAndMovieId(UserEntity user, Long movieId);
 
-    List<FavoriteMovieEntity> findAllByOrderByCreatedAtDesc();
-
     List<FavoriteMovieEntity> findAllByUserOrderByCreatedAtDesc(UserEntity user);
-
-    boolean existsByMovieId(Long movieId);
 
     boolean existsByUserAndMovieId(UserEntity user, Long movieId);
 }

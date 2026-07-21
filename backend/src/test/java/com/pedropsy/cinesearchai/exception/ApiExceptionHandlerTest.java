@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BeanPropertyBindingResult;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import jakarta.servlet.http.HttpServletRequest;
 
 import java.lang.reflect.Method;
 import java.util.Map;
@@ -16,12 +17,12 @@ import static org.mockito.Mockito.mock;
 class ApiExceptionHandlerTest {
 
     private final ApiExceptionHandler handler = new ApiExceptionHandler();
+    private final HttpServletRequest request = mock(HttpServletRequest.class);
 
     @Test
     void handleExternalServiceExceptionReturnsBadGatewayPayload() {
         ResponseEntity<Map<String, Object>> response = handler.handleExternalServiceException(
-                new ExternalServiceException("TMDb unavailable")
-        );
+                new ExternalServiceException("TMDb unavailable"), request);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_GATEWAY);
         assertThat(response.getBody()).containsEntry("status", 502)
@@ -39,7 +40,7 @@ class ApiExceptionHandlerTest {
                 new BeanPropertyBindingResult(new SampleController(), "sampleController")
         );
 
-        ResponseEntity<Map<String, Object>> response = handler.handleValidation(exception);
+        ResponseEntity<Map<String, Object>> response = handler.handleValidation(exception, request);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(response.getBody()).containsEntry("status", 400)
@@ -50,7 +51,7 @@ class ApiExceptionHandlerTest {
 
     @Test
     void handleGenericReturnsInternalServerErrorPayload() {
-        ResponseEntity<Map<String, Object>> response = handler.handleGeneric(new RuntimeException("boom"));
+        ResponseEntity<Map<String, Object>> response = handler.handleGeneric(new RuntimeException("boom"), request);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
         assertThat(response.getBody()).containsEntry("status", 500)

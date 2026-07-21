@@ -12,8 +12,6 @@ import java.util.Optional;
  */
 public interface SearchHistoryRepository extends JpaRepository<SearchHistoryEntity, Long> {
 
-    List<SearchHistoryEntity> findTop20ByOrderBySearchedAtDesc();
-
     List<SearchHistoryEntity> findTop20ByUserOrderBySearchedAtDesc(UserEntity user);
 
     Optional<SearchHistoryEntity> findByUserAndId(UserEntity user, Long id);
