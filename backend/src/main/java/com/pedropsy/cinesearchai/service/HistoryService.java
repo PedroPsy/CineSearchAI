@@ -10,4 +10,6 @@ import java.util.List;
 public interface HistoryService {
 
     List<SearchHistoryResponse> listRecentSearches();
+
+    void deleteHistory(Long historyId);
 }

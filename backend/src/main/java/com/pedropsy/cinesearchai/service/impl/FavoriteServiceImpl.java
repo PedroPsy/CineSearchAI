@@ -5,6 +5,7 @@ import com.pedropsy.cinesearchai.dto.FavoriteResponse;
 import com.pedropsy.cinesearchai.entity.FavoriteMovieEntity;
 import com.pedropsy.cinesearchai.repository.FavoriteMovieRepository;
 import com.pedropsy.cinesearchai.service.FavoriteService;
+import com.pedropsy.cinesearchai.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,12 +21,15 @@ import java.util.List;
 public class FavoriteServiceImpl implements FavoriteService {
 
     private final FavoriteMovieRepository favoriteMovieRepository;
+    private final UserService userService;
 
     @Override
     @Transactional
     public FavoriteResponse addFavorite(FavoriteRequest request) {
-        FavoriteMovieEntity entity = favoriteMovieRepository.findByMovieId(request.movieId())
+        var user = userService.getAuthenticatedUser();
+        FavoriteMovieEntity entity = favoriteMovieRepository.findByUserAndMovieId(user, request.movieId())
                 .orElseGet(FavoriteMovieEntity::new);
+        entity.setUser(user);
         entity.setMovieId(request.movieId());
         entity.setTitle(request.title());
         entity.setPosterPath(request.posterPath());
@@ -38,17 +42,18 @@ public class FavoriteServiceImpl implements FavoriteService {
     @Override
     @Transactional
     public void removeFavorite(Long movieId) {
-        favoriteMovieRepository.findByMovieId(movieId).ifPresent(favoriteMovieRepository::delete);
+        favoriteMovieRepository.findByUserAndMovieId(userService.getAuthenticatedUser(), movieId)
+                .ifPresent(favoriteMovieRepository::delete);
     }
 
     @Override
     public List<FavoriteResponse> listFavorites() {
-        return favoriteMovieRepository.findAllByOrderByCreatedAtDesc().stream().map(this::toResponse).toList();
+        return favoriteMovieRepository.findAllByUserOrderByCreatedAtDesc(userService.getAuthenticatedUser()).stream().map(this::toResponse).toList();
     }
 
     @Override
     public boolean isFavorite(Long movieId) {
-        return favoriteMovieRepository.existsByMovieId(movieId);
+        return favoriteMovieRepository.existsByUserAndMovieId(userService.getAuthenticatedUser(), movieId);
     }
 
     private FavoriteResponse toResponse(FavoriteMovieEntity entity) {

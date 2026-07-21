@@ -9,6 +9,7 @@ import com.pedropsy.cinesearchai.dto.SearchSuggestionResponse;
 import com.pedropsy.cinesearchai.entity.SearchHistoryEntity;
 import com.pedropsy.cinesearchai.repository.SearchHistoryRepository;
 import com.pedropsy.cinesearchai.service.MovieService;
+import com.pedropsy.cinesearchai.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,6 +27,7 @@ public class MovieServiceImpl implements MovieService {
 
     private final MovieApiClient movieApiClient;
     private final SearchHistoryRepository searchHistoryRepository;
+    private final UserService userService;
 
     @Override
     public HomeResponse getHome() {
@@ -41,7 +43,7 @@ public class MovieServiceImpl implements MovieService {
     @Override
     @Transactional
     public PageResponse<MovieSummaryResponse> search(String query, int page) {
-        saveHistory(query, "SEARCH");
+        userService.findAuthenticatedUser().ifPresent(user -> saveHistory(query, "SEARCH", user));
         return movieApiClient.searchMovies(query, page);
     }
 
@@ -84,10 +86,11 @@ public class MovieServiceImpl implements MovieService {
                 .toList();
     }
 
-    private void saveHistory(String query, String searchType) {
+    private void saveHistory(String query, String searchType, com.pedropsy.cinesearchai.entity.UserEntity user) {
         searchHistoryRepository.save(Objects.requireNonNull(SearchHistoryEntity.builder()
                 .query(query)
                 .searchType(searchType)
+                .user(user)
             .build()));
     }
 }

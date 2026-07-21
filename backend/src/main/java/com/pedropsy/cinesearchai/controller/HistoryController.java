@@ -5,7 +5,10 @@ import com.pedropsy.cinesearchai.service.HistoryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -16,7 +19,7 @@ import java.util.List;
  */
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/history")
+@RequestMapping({"/api/v1/history", "/history"})
 @Tag(name = "History")
 public class HistoryController {
 
@@ -26,5 +29,12 @@ public class HistoryController {
     @Operation(summary = "List recent searches")
     public List<SearchHistoryResponse> list() {
         return historyService.listRecentSearches();
+    }
+
+    @DeleteMapping("/{historyId}")
+    @Operation(summary = "Delete a history entry")
+    public ResponseEntity<Void> delete(@PathVariable Long historyId) {
+        historyService.deleteHistory(historyId);
+        return ResponseEntity.noContent().build();
     }
 }

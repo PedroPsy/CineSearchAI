@@ -22,7 +22,7 @@ import java.util.List;
  */
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/movies")
+@RequestMapping({"/api/v1/movies", "/movies"})
 @Tag(name = "Movies")
 public class MovieController {
 

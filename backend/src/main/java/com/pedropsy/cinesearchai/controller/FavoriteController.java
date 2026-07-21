@@ -24,7 +24,7 @@ import java.util.List;
  */
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/favorites")
+@RequestMapping({"/api/v1/favorites", "/favorites"})
 @Tag(name = "Favorites")
 public class FavoriteController {
 
