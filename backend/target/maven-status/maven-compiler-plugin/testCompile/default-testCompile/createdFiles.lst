@@ -1,0 +1,11 @@
+com\pedropsy\cinesearchai\cache\RedisMovieCacheServiceTest$1.class
+com\pedropsy\cinesearchai\cache\RedisMovieCacheServiceTest$2.class
+com\pedropsy\cinesearchai\exception\ApiExceptionHandlerTest.class
+com\pedropsy\cinesearchai\cache\RedisMovieCacheServiceTest$FakeStringRedisTemplate.class
+com\pedropsy\cinesearchai\cache\RedisMovieCacheServiceTest.class
+com\pedropsy\cinesearchai\client\TmdbMovieApiClientTest.class
+com\pedropsy\cinesearchai\controller\HealthControllerTest.class
+com\pedropsy\cinesearchai\client\TmdbMovieApiClientTest$NoopMovieCacheService.class
+com\pedropsy\cinesearchai\cache\RedisMovieCacheServiceTest$FakeObjectMapper.class
+com\pedropsy\cinesearchai\cache\RedisMovieCacheServiceTest$RecordingValueOperations.class
+com\pedropsy\cinesearchai\exception\ApiExceptionHandlerTest$SampleController.class
